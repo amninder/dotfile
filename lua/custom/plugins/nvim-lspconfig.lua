@@ -5,6 +5,9 @@
 vim.filetype.add {
   extension = {
     dbml = 'dbml',
+    -- Neovim's builtin *.tf heuristic treats empty/ambiguous files as
+    -- TinyFugue ('tf') instead of Terraform; always prefer terraform.
+    tf = 'terraform',
   },
 }
 
@@ -246,7 +249,15 @@ return {
       yamlls = {},
 
       -- Terraform
-      terraformls = {},
+      terraformls = {
+        on_attach = function(_, bufnr)
+          -- Guard against newer nvim-lspconfig calling an API not yet
+          -- present in this Neovim version (vim.lsp.codelens.enable)
+          if vim.lsp.codelens.enable then
+            vim.lsp.codelens.enable(true, { bufnr = bufnr })
+          end
+        end,
+      },
     }
 
     -- Ensure the servers and tools above are installed
@@ -256,16 +267,17 @@ return {
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+    -- mason-lspconfig v2 enables installed servers itself via vim.lsp.enable()
+    -- and no longer supports a `handlers` table, so register our per-server
+    -- overrides directly through vim.lsp.config() for it to merge in.
+    for server_name, server_opts in pairs(servers) do
+      server_opts.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server_opts.capabilities or {})
+      vim.lsp.config(server_name, server_opts)
+    end
+
     require('mason-lspconfig').setup {
       ensure_installed = {},
       automatic_installation = false,
-      handlers = {
-        function(server_name)
-          local server = servers[server_name] or {}
-          server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-          require('lspconfig')[server_name].setup(server)
-        end,
-      },
     }
 
     -- Manual LSP configurations for servers not in Mason
