@@ -1,12 +1,16 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "includeCoAuthoredBy": false,
+  "model": "sonnet[1m]",
   "enabledPlugins": {
     "commit-commands@claude-plugins-official": true,
     "supabase@claude-plugins-official": true,
     "github@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "gitlab@claude-plugins-official": true
   },
   "alwaysThinkingEnabled": true,
-  "commitMessageTrailer": false
+  "effortLevel": "high",
+  "commitMessageTrailer": false,
+  "tui": "fullscreen"
 }
