@@ -17,9 +17,9 @@ vim.keymap.set('i', 'jj', '<Esc>', { desc = 'Exit insert mode' })
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 
--- Buffer navigation with Ctrl+j/k (scoped to current tab with scope.nvim)
-vim.keymap.set('n', '<C-j>', '<cmd>bprevious<CR>', { desc = 'Previous buffer (scoped)' })
-vim.keymap.set('n', '<C-k>', '<cmd>bnext<CR>', { desc = 'Next buffer (scoped)' })
+-- Buffer tab navigation with Ctrl+j/k (follows bufferline's visual tab order)
+vim.keymap.set('n', '<C-j>', '<cmd>BufferLineCyclePrev<CR>', { desc = 'Focus buffer tab left' })
+vim.keymap.set('n', '<C-k>', '<cmd>BufferLineCycleNext<CR>', { desc = 'Focus buffer tab right' })
 
 -- Toggle nvim-tree file explorer
 -- Note: <C-e> is disabled inside nvim-tree buffer (see nvim-tree.lua on_attach)
