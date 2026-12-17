@@ -1,10 +1,19 @@
 -- Main LSP Configuration
 -- https://github.com/neovim/nvim-lspconfig
 
--- Add filetype detection for DBML files
+-- Add filetype detection for DBML files and be explicit about JS/TS so the
+-- buffer filetype (and therefore ts_ls attachment) never depends on heuristics
 vim.filetype.add {
   extension = {
     dbml = 'dbml',
+    js = 'javascript',
+    mjs = 'javascript',
+    cjs = 'javascript',
+    jsx = 'javascriptreact',
+    ts = 'typescript',
+    mts = 'typescript',
+    cts = 'typescript',
+    tsx = 'typescriptreact',
     -- Neovim's builtin *.tf heuristic treats empty/ambiguous files as
     -- TinyFugue ('tf') instead of Terraform; always prefer terraform.
     tf = 'terraform',
@@ -207,8 +216,12 @@ return {
       },
 
       -- TypeScript/JavaScript
+      -- NOTE: don't override root_dir with lspconfig.util.root_pattern here;
+      -- nvim 0.11's vim.lsp.config expects root_dir(bufnr, on_dir), so the old
+      -- signature silently prevents the server from ever attaching. The default
+      -- from nvim-lspconfig's lsp/ts_ls.lua already handles package-manager
+      -- lockfiles, .git, and excludes deno projects.
       ts_ls = {
-        root_dir = require('lspconfig').util.root_pattern('package.json', 'tsconfig.json', 'jsconfig.json', '.git'),
         init_options = {
           preferences = {
             includePackageJsonAutoImports = 'on',
@@ -273,6 +286,10 @@ return {
     for server_name, server_opts in pairs(servers) do
       server_opts.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server_opts.capabilities or {})
       vim.lsp.config(server_name, server_opts)
+      -- Enable explicitly so the server starts when a matching buffer loads,
+      -- even on a fresh machine where mason-tool-installer is still installing
+      -- it (mason-lspconfig only auto-enables servers already installed at setup).
+      vim.lsp.enable(server_name)
     end
 
     require('mason-lspconfig').setup {
