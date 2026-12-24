@@ -17,6 +17,8 @@ vim.filetype.add {
     -- Neovim's builtin *.tf heuristic treats empty/ambiguous files as
     -- TinyFugue ('tf') instead of Terraform; always prefer terraform.
     tf = 'terraform',
+    -- Treat *.tac files as Python
+    tac = 'python',
   },
 }
 
